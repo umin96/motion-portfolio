@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Pop-up at Heights — 낫유어로즈 모션 콘텐츠 포트폴리오">
+<meta name="robots" content="noindex,nofollow">
+<title>Pop-up at Heights — Motion Portfolio</title>
+<style>
+* { box-sizing: border-box; }
+html,body { margin:0; width:100%; min-height:100%; background:#0c0c0c; }
+body { display:grid; place-items:center; min-height:100vh; min-height:100dvh; overflow-x:hidden; font-family:Arial,sans-serif; }
+.stage { position:relative; width:min(100vw, 200vh); width:min(100vw, 200dvh); aspect-ratio:2/1; isolation:isolate; background:#0c0c0c; }
+.page { display:block; width:100%; height:100%; }
+.reel { position:absolute; left:29.7395833333%; top:10%; width:17.7083333333%; height:69.6875%; overflow:hidden; border-radius:2.94% 2.94% 0 0 / 1.495% 1.495% 0 0; isolation:isolate; }
+.reel video { width:100%; height:100%; display:block; object-fit:cover; object-position:center; }
+.video-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,rgba(0,0,0,.11),transparent 24%,transparent 70%,rgba(0,0,0,.19)); }
+.overlay { position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:fill; pointer-events:none; }
+.reel-ui { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; overflow:hidden; }
+.reel-ui .action {filter:drop-shadow(0 .6px 1.15px rgba(0,0,0,.5));}
+.remove-caption { position:absolute; left:29.6354166667%; top:86.7708333333%; width:17.9166666667%; height:6.25%; background:#0c0c0c; pointer-events:none; }
+.hit { position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:transparent; cursor:pointer; color:white; font:inherit; }
+.hit:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
+.pause-icon { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:16%; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:rgba(12,12,12,.65); opacity:0; transition:opacity .16s; pointer-events:none; }
+.pause-icon svg { width:42%; height:42%; fill:#fff; }
+.hit[data-paused="true"] .pause-icon { opacity:1; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.defs { position:absolute; width:0; height:0; overflow:hidden; }
+@media (prefers-reduced-motion:reduce){ .pause-icon{ transition:none; } }
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Pop-up at Heights 모션 포트폴리오">
+<img class="page" src="../assets/motion/13-1.webp" width="1920" height="960" alt="낫유어로즈 Pop-up at Heights 포트폴리오. 더현대 서울 하이츠 익스체인지 팝업스토어의 시트지 그래픽과 티징 영상, 인스타그램 스토리, 카카오톡 콘텐츠.">
+<div class="remove-caption" aria-hidden="true"></div>
+<div class="reel">
+  <video id="reel" src="../assets/motion/13-2.mp4" autoplay muted loop playsinline preload="auto" aria-label="팝업스토어 티징 모션 영상"></video>
+  <div class="video-shade" aria-hidden="true"></div>
+  <img class="overlay" src="../assets/motion/13-3.png" alt="" aria-hidden="true">
+  <svg class="reel-ui" viewBox="0 0 340 669" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="action">
+      <g transform="translate(303 368) scale(.92)">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/>
+      </g>
+      <g transform="translate(304 426) scale(.92)">
+        <path d="M21.5 11.3a9.6 9.6 0 1 0-5.9 9l5.6 1.05-1.17-4.48a9.55 9.55 0 0 0 1.47-5.57Z"/>
+      </g>
+      <g transform="translate(303 466) scale(.92)">
+        <path d="M4 12V8.5A5.5 5.5 0 0 1 9.5 3H20M16 0l5 3-5 4M20 12v3.5a5.5 5.5 0 0 1-5.5 5.5H4m4 3-5-3 5-4"/>
+      </g>
+      <g transform="translate(303 531) scale(.92)">
+        <path d="M22 3 13.1 21c-.4.9-1.65.84-1.95-.13L8.4 13.3l-7.27-3.1c-.93-.42-.83-1.68.15-1.99L20.6 1.3c.99-.35 1.84.74 1.4 1.7Z"/>
+        <path d="m8.4 13.3 8.5-6.7"/>
+      </g>
+      <g transform="translate(305 571) scale(.88)">
+        <path d="M5 3h14a2 2 0 0 1 2 2v16.5c0 .8-.9 1.2-1.5.7L12 16.7l-7.5 5.5c-.6.5-1.5.1-1.5-.7V5a2 2 0 0 1 2-2Z"/>
+      </g>
+      <path d="M305.8 636.6H323M305.8 644H317" stroke-width="1.8"/>
+    </g>
+    <g text-anchor="middle" font-family="Arial, sans-serif" font-size="8.8" fill="#fff" class="action">
+      <text x="314" y="408">42</text>
+      <text x="314" y="510">1</text>
+      <text x="314" y="610">18</text>
+    </g>
+    <g fill="#fff" font-family="Arial, sans-serif">
+      <text x="50.4" y="593.9" font-size="10.7" font-weight="600">notyourrose_official</text>
+      <text x="13.3" y="634" font-size="10.4">Not Your Rose X HEIGHTS ...</text>
+    </g>
+  </svg>
+  <button class="hit" id="toggle" aria-label="영상 일시정지" data-paused="false">
+    <span class="pause-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9V3z"/></svg></span>
+  </button>
+</div>
+</main>
+<script>
+const v=document.querySelector('#reel'), b=document.querySelector('#toggle');
+const sync=()=>{b.dataset.paused=String(v.paused);b.setAttribute('aria-label',v.paused?'영상 재생':'영상 일시정지');};
+b.addEventListener('click',()=>{if(v.paused){v.play().catch(sync);}else{v.pause();}sync();});
+v.addEventListener('play',sync);v.addEventListener('pause',sync);
+v.play().catch(sync);
+</script>
+<script>
+document.addEventListener('keydown',function(e){if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key)){e.preventDefault();parent.postMessage({type:'portfolio-key',key:e.key},location.origin);}});
+</script>
+</body>
+</html>

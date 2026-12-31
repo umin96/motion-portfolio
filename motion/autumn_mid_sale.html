@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Not Your Rose — Autumn Mid-Season Sale">
+<meta name="robots" content="noindex,nofollow">
+<title>Autumn Mid-Season Sale — Motion Portfolio</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#0c0c0c}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow-x:hidden}
+.stage{position:relative;width:min(100vw,200vh);width:min(100vw,200dvh);aspect-ratio:2/1;isolation:isolate;background:#0c0c0c}
+.page,.composite{position:absolute;inset:0;display:block;width:100%;height:100%}
+.page{z-index:0}
+.source{position:absolute;left:77.2916666667%;top:18.8541666667%;width:17.5%;height:46.6666666667%;display:block;object-fit:fill;z-index:1}
+.composite{z-index:2}
+.hit{position:absolute;left:77.2916666667%;top:18.8541666667%;width:17.5%;height:46.6666666667%;padding:0;border:0;background:transparent;cursor:pointer;color:#fff;z-index:3}
+.hit:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.play-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:rgba(12,12,12,.65);opacity:0;transition:opacity .16s;pointer-events:none}
+.play-icon svg{width:42%;height:42%;fill:white}
+.hit[data-paused="true"] .play-icon{opacity:1}
+@media(prefers-reduced-motion:reduce){.play-icon{transition:none}}
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Autumn Mid-Season Sale 프로모션 포트폴리오">
+<img class="page" id="page" src="../assets/motion/15-1.webp" width="1920" height="960" alt="PROMOTION CONTENT — Autumn Mid-Season Sale. 가을 시즌 프로모션 콘텐츠, 디자인 개요 및 역할, 캐러셀 이미지와 인스타그램 게시글.">
+<video class="source" id="motion" src="../assets/motion/15-2.mp4" autoplay muted loop playsinline preload="auto" aria-label="Autumn Mid-Season Sale 프로모션 모션 그래픽"></video>
+<canvas class="composite" id="composite" width="1920" height="960" aria-hidden="true"></canvas>
+<button type="button" class="hit" id="toggle" title="클릭: 재생/일시정지 · M: 소리 켜기/끄기" aria-label="영상 일시정지" data-paused="false"><span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9V3z"/></svg></span></button>
+</main>
+<script>
+const img=document.querySelector('#page'),v=document.querySelector('#motion'),b=document.querySelector('#toggle'),canvas=document.querySelector('#composite');
+const ctx=canvas.getContext('2d',{alpha:false});
+ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+let ready=false,scheduled=false;
+function base(){
+  if(!img.complete||!img.naturalWidth)return;
+  ctx.drawImage(img,0,0,1920,960);
+  // Clean only the narrow blank top edge of the Instagram footer, below the video.
+  ctx.fillStyle='#fff';ctx.fillRect(1484,629,336,4);
+  ready=true;render();
+}
+function render(){
+  if(!ready||v.readyState<2)return;
+  // Composite the entire original animated graphic into the exact 336 × 448 post.
+  // One canvas gives the surrounding screenshot and the video one pixel grid.
+  ctx.drawImage(v,0,0,v.videoWidth,v.videoHeight,1484,181,336,448);
+  // Keep the blank transition into the original white footer free of old frame remnants.
+  ctx.fillStyle='#fff';ctx.fillRect(1484,629,336,4);
+}
+function schedule(){
+  if(scheduled)return;scheduled=true;
+  const next=()=>{scheduled=false;render();if(!v.paused)schedule();};
+  if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(next);
+  else requestAnimationFrame(next);
+}
+if(img.complete&&img.naturalWidth)base();else img.addEventListener('load',base,{once:true});
+v.addEventListener('loadeddata',()=>{render();schedule();});
+v.addEventListener('seeked',render);
+const sync=()=>{b.dataset.paused=String(v.paused);b.setAttribute('aria-label',v.paused?'영상 재생':'영상 일시정지');if(!v.paused)schedule();};
+b.addEventListener('click',()=>{if(v.paused)v.play().catch(sync);else v.pause();sync();});
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)v.muted=!v.muted;});
+v.addEventListener('play',sync);v.addEventListener('pause',sync);
+v.play().catch(sync);
+</script>
+<script>
+document.addEventListener('keydown',function(e){if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key)){e.preventDefault();parent.postMessage({type:'portfolio-key',key:e.key},location.origin);}});
+</script>
+</body>
+</html>
