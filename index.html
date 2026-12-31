@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c0c0c">
+<title>Kim Yu Min — Portfolio</title>
+<link rel="preload" as="image" href="assets/pages/01.webp">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0c0c0c;color:#eee;font-family:Arial,sans-serif}body{overflow:hidden;display:flex;flex-direction:column}main{flex:1;min-height:0;display:grid;place-items:center;padding:0 12px}#stage{position:relative;width:100%;aspect-ratio:2/1;background:#0c0c0c;touch-action:pan-y}#stage>img,#stage>iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;object-fit:contain}nav{height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 16px calc(env(safe-area-inset-bottom,0px));background:#0c0c0c}button{height:36px;min-width:36px;border:0;background:transparent;color:#aaa;cursor:pointer;display:grid;place-items:center;border-radius:4px}button:hover{color:white;background:#1b1b1b}button:disabled{opacity:.22;cursor:default;background:transparent}button:focus-visible,input:focus-visible{outline:1px solid #ddd;outline-offset:2px}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}form{display:flex;align-items:center;gap:5px;color:#888;font-size:12px;font-variant-numeric:tabular-nums}input{width:28px;height:28px;text-align:right;font:inherit;color:#ccc;border:0;background:transparent;padding:0 2px;border-radius:2px}input::-webkit-inner-spin-button{appearance:none}input[type=number]{appearance:textfield;-moz-appearance:textfield}#status{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;color:#999;pointer-events:none}#status[hidden]{display:none}@media(max-width:600px){main{padding:0}nav{gap:10px}}@media(display-mode:fullscreen){nav{height:44px}}
+</style>
+</head>
+<body>
+<main id="viewport"><div id="stage" aria-label="포트폴리오 페이지"></div></main>
+<nav aria-label="페이지 탐색">
+<button id="previous" type="button" aria-label="이전 페이지" title="이전 페이지 (←)"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+<form id="page-form"><input id="page-number" aria-label="이동할 페이지" type="number" min="1" max="94" value="1"><span>/ 94</span></form>
+<button id="next" type="button" aria-label="다음 페이지" title="다음 페이지 (→)"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
+<button id="fullscreen" type="button" aria-label="전체 화면" title="전체 화면"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+</nav>
+<div id="status" role="status" hidden></div>
+<script src="pages.js"></script>
+<script>
+(()=>{'use strict';
+const stage=document.getElementById('stage'),viewport=document.getElementById('viewport'),number=document.getElementById('page-number'),prev=document.getElementById('previous'),next=document.getElementById('next'),status=document.getElementById('status');
+let current=1,active=null;
+function getInitial(){const h=location.hash.match(/^#page=(\d+)$/);if(h)return +h[1];try{return +(sessionStorage.getItem('yumin-portfolio-page')||1)}catch(e){return 1}}
+function fit(){const r=viewport.getBoundingClientRect(),padding=innerWidth>600?24:0;stage.style.width=Math.max(0,Math.min(r.width-padding,r.height*2))+'px'}
+function go(value,update=true){const n=Math.min(PAGES.length,Math.max(1,Math.round(+value)||1));if(n===current&&active)return;current=n;const page=PAGES[n-1];status.hidden=true;
+if(active&&active.tagName==='IFRAME'){try{active.contentDocument.querySelectorAll('video,audio').forEach(v=>v.pause())}catch(e){}}
+stage.replaceChildren();active=document.createElement(page.type==='motion'?'iframe':'img');
+if(page.type==='motion'){active.title='포트폴리오 '+n+'페이지 — 모션';active.allow='autoplay; fullscreen';active.setAttribute('scrolling','no');active.addEventListener('load',()=>{try{active.contentWindow.focus()}catch(e){}})}else{active.alt='포트폴리오 '+n+'페이지';active.width=1920;active.height=960;active.decoding='async';active.addEventListener('error',()=>{status.textContent='페이지를 불러오지 못했습니다. 새로고침해 주세요.';status.hidden=false})}
+active.src=page.src;stage.appendChild(active);number.value=String(n);prev.disabled=n===1;next.disabled=n===PAGES.length;
+if(update)history.replaceState(null,'','#page='+n);try{sessionStorage.setItem('yumin-portfolio-page',String(n))}catch(e){}
+for(const i of [n-2,n]){const p=PAGES[i];if(p&&p.type==='image'){const im=new Image();im.src=p.src}}
+}
+function key(e){if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key;if(['ArrowRight','ArrowLeft','Home','End'].includes(k)){e.preventDefault?.();go(k==='Home'?1:k==='End'?PAGES.length:current+(k==='ArrowRight'?1:-1))}}
+prev.onclick=()=>go(current-1);next.onclick=()=>go(current+1);
+document.getElementById('page-form').onsubmit=e=>{e.preventDefault();go(number.value);number.blur()};
+document.addEventListener('keydown',key);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==active?.contentWindow||e.data?.type!=='portfolio-key')return;key({key:e.data.key})});
+window.addEventListener('hashchange',()=>go(getInitial(),false));window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);
+const fs=document.getElementById('fullscreen');if(!document.documentElement.requestFullscreen)fs.hidden=true;fs.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}};
+let touch=null;stage.addEventListener('touchstart',e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});stage.addEventListener('touchend',e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(current+(dx<0?1:-1));touch=null},{passive:true});
+fit();go(getInitial());
+})();
+</script>
+</body>
+</html>
