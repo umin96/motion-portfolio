@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Not Your Rose — Chuseok Holiday Special">
+<meta name="robots" content="noindex,nofollow">
+<title>Chuseok Holiday Special — Motion Portfolio</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#0c0c0c}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow-x:hidden}
+.stage{position:relative;width:min(100vw,200vh);width:min(100vw,200dvh);aspect-ratio:2/1;isolation:isolate;background:#0c0c0c}
+.page,.composite{position:absolute;inset:0;display:block;width:100%;height:100%}
+.page{z-index:1}
+.source{position:absolute;left:27.1875%;top:18.125%;width:22.8125%;height:60.8333333333%;display:block;object-fit:fill;z-index:0}
+.composite{z-index:2;visibility:hidden}
+.composite.ready{visibility:visible}
+.hit{position:absolute;left:27.1875%;top:18.125%;width:22.8125%;height:60.8333333333%;padding:0;border:0;border-radius:2.5% / 1.9%;background:transparent;cursor:pointer;color:#fff;z-index:3}
+.hit:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.play-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:rgba(12,12,12,.65);opacity:0;transition:opacity .16s;pointer-events:none}
+.play-icon svg{width:42%;height:42%;fill:white}
+.hit[data-paused="true"] .play-icon{opacity:1}
+@media(prefers-reduced-motion:reduce){.play-icon{transition:none}}
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Chuseok Holiday Special 프로모션 포트폴리오">
+<img class="page" id="page" src="../assets/motion/23-1.webp" width="1920" height="960" alt="PROMOTION CONTENT — Chuseok Holiday Special. 추석 홀리데이 세일 디자인, 작업 설명, 스토리 및 채널 콘텐츠.">
+<video class="source" id="motion" src="../assets/motion/23-2.mp4" autoplay muted loop playsinline preload="auto" aria-label="Chuseok Holiday Special 원본 애니메이션"></video>
+<canvas class="composite" id="composite" width="1920" height="960" aria-hidden="true"></canvas>
+<button type="button" class="hit" id="toggle" title="클릭: 재생/일시정지 · M: 소리 켜기/끄기" aria-label="영상 일시정지" data-paused="false"><span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9V3z"/></svg></span></button>
+</main>
+<script>
+const img=document.querySelector('#page'),v=document.querySelector('#motion'),b=document.querySelector('#toggle'),canvas=document.querySelector('#composite');
+const ctx=canvas.getContext('2d',{alpha:false});
+ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+const X=522,Y=174,W=438,H=584,R=10.8;
+let ready=false,scheduled=false;
+function roundPath(x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function base(){
+  if(!img.complete||!img.naturalWidth)return;
+  ctx.drawImage(img,0,0,1920,960);
+  ready=true;render();canvas.classList.add('ready');
+}
+function render(){
+  if(!ready||v.readyState<2)return;
+  ctx.drawImage(img,X,Y,W,H,X,Y,W,H);
+  ctx.save();roundPath(X,Y,W,H,R);ctx.clip();
+  ctx.drawImage(v,0,0,v.videoWidth,v.videoHeight,X,Y,W,H);ctx.restore();
+}
+function schedule(){
+  if(scheduled)return;scheduled=true;
+  const next=()=>{scheduled=false;render();if(!v.paused)schedule();};
+  if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(next);
+  else requestAnimationFrame(next);
+}
+if(img.complete&&img.naturalWidth)base();else img.addEventListener('load',base,{once:true});
+v.addEventListener('loadeddata',()=>{render();schedule();});
+v.addEventListener('seeked',render);
+const sync=()=>{b.dataset.paused=String(v.paused);b.setAttribute('aria-label',v.paused?'영상 재생':'영상 일시정지');if(!v.paused)schedule();};
+b.addEventListener('click',()=>{if(v.paused)v.play().catch(sync);else v.pause();sync();});
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)v.muted=!v.muted;});
+v.addEventListener('play',sync);v.addEventListener('pause',sync);
+v.play().catch(sync);
+</script>
+<script>
+document.addEventListener('keydown',function(e){if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key)){e.preventDefault();parent.postMessage({type:'portfolio-key',key:e.key},location.origin);}});
+</script>
+</body>
+</html>
